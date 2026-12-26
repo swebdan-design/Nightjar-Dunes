@@ -74,7 +74,7 @@ function advance(dt, auto) { clock += dt; tick = 10 + floor(clock * 4) % 65000; 
   const w = [p.x, p.z]; p.x = wrap(p.x); p.z = wrap(p.z); for (const d of [...dust, ...clods]) { d.x += p.x - w[0]; d.z += p.z - w[1] }
   const L = places[4]; L.x = wrap(256 + 150 * sin(clock * .03 + 1)); L.z = wrap(256 + 150 * cos(clock * .03 + 1)); L.y = 40 + terrain(L.x, L.z); L.h = clock * .03 + 1 + PI / 2
   if (p.y > L.y - 14 && near(4) < 16) find(4); if (near(0) < 9 && p.y < ground(p.x, p.z) + 4) find(0); if (near(3) < 17) find(3); if (near(2) < 6) find(2)
-  if (p.mode == 'drive') { lt += dt; const g = gates[next]; const [s_, d_] = nearest(p.x, p.z); if (d_ < 26 && (s_ - g.s + M) % M < 14) { next = (next + 1) % 8; if (next == 1) { if (lap > 0 && lt > 12) best = best ? min(best, lt) : lt; lap++; lt = 0 } } } for (const k in hit) hit[k] = 0 }
+  if (p.mode == 'drive') { lt += dt; const g = gates[next]; const [s_, d_] = nearest(p.x, p.z); if (d_ < 40 && (s_ - g.s + M) % M < (gates[(next + 1) % 8].s - g.s + M) % M - 4) { next = (next + 1) % 8; if (next == 1) { if (lap > 0 && lt > 12) best = best ? min(best, lt) : lt; lap++; lt = 0 } } } for (const k in hit) hit[k] = 0 }
 const near = i => hypot(wr(places[i].x - p.x), wr(places[i].z - p.z))
 
 // ---- the picture
@@ -101,12 +101,13 @@ const hint = () => p.mode == 'foot' ? p.state == 'glide' ? 'A: FOLD  UP: DIVE  R
 function hud() { tgt = tb; const h_ = auto.on ? '' : hint(); if (h_) plate(h_, 173); if (sayT > 0 && say) plate(say, 10); else if (p.air && p.t > .5 && p.mode != 'foot') plate(floor(hypot(wr(p.x - p.from[0]), wr(p.z - p.from[1]))) + 'M', 10, 2) }
 // ---- the touch screen
 let sketch = []; const mp = (x, z) => [clamp(floor(x / W * MAP), 0, 191), clamp(floor((1 - z / W) * MAP), 0, 191)]
+const badge = (n, x, y, full) => { x = clamp(x, 9, 182); y = clamp(y, 9, 182); box(x - 8, y - 6, 17, 13, IK); box(x - 7, y - 7, 15, 15, IK); box(x - 7, y - 5, 15, 11, PP); box(x - 6, y - 6, 13, 13, PP); if (!full) { box(x - 6, y - 5, 13, 11, IK) } ICONS[n].forEach((r, j) => [...r].forEach((c, i) => c == '#' && box(x - 5 + i, y - 4 + j, 1, 1, full ? IK : PP))) }
 function lower() { tgt = bb; for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const i = y * MAP + x, g = x < MAP ? ML[i] : 0; bb[y * X + x] = (g == 1 ? (x + y) & 1 : g > 1 || x < MAP && BAYER[(y & 3) * 4 + (x & 3)] < MB[i]) ? PP : IK }
   for (let y = 1; y < 191; y++) for (let x = 1; x < 191; x++) if (ML[y * MAP + x] == 3) box(x, y, 2, 2, PP); for (const [a, b, w, h] of [[0, 0, 192, 4], [0, 188, 192, 4], [0, 0, 4, 192], [188, 0, 4, 192]]) box(a, b, w, h, IK); panel(0, 0, 192, 192)
   for (const q of sketch.length ? sketch : route) { const [x, y] = mp(...q); if (x < 188) { box(x - 1, y - 1, 4, 4, IK); box(x, y, 2, 2, PP) } }
-  for (const j of jumps) for (const s of [0, j.len * .5]) { const q = at(j.s + s), [x, y] = mp(q.x, q.z); if (s) continue; box(x - 4, y - 3, 9, 7, IK); for (let i = 0; i < 4; i++) box(x - 3 + i, y + 1 - i, 7 - 2 * i, 1, PP) }
+  for (const j of jumps) for (const s of [0, j.len * .5]) { const q = at(j.s + s), [x, y] = mp(q.x, q.z); if (s) continue; badge('jump', x, y, 0) } { const [x, y] = mp(SEND.x, 250); badge('dune', x, y, 0) }
   if (p.mode == 'drive') { const g = gates[next], [x, y] = mp(g.x, g.z); box(x - 4, y - 4, 9, 9, IK); box(x - 3, y - 3, 7, 7, PP); if (clock % .6 < .3) box(x - 1, y - 1, 3, 3, IK) }
-  places.forEach((q, i) => { const [x, y] = mp(q.x, q.z); if (q.found) { box(x - 5, y - 5, 11, 11, IK); panel(x - 4, y - 4, 9, 9); box(x - 1, y - 1, 3, 3, PP) } else if (near(i) < 75 && clock % 1 < .7) { box(x - 5, y - 5, 10, 11, PP); text('?', x - 2, y - 3, IK) } })
+  places.forEach((q, i) => { const [x, y] = mp(q.x, q.z); badge(['pallid', 'sphinx', 'whale', 'tower', 'luna'][i], x, y, near(i) >= 75 || q.found || clock % 1 < .7) }); if (parked) { const [x, y] = mp(parked.x, parked.z); badge(ride.name.toLowerCase(), x, y, 1) }
   const [x, y] = mp(p.x, p.z); for (const [e, c] of [[2, IK], [0, PP]]) for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) { const f = a * sin(p.h) - b * cos(p.h), l = abs(a * cos(p.h) + b * sin(p.h)); if (f < 7 + e && f > -5 - e && l < (7 - f) * .42 + e * .7 && !(e == 0 && f < -2 && l < (-2 - f) * 1.1)) box(x + a, y + b, 1, 1, c) }
   const mid_ = (s, y, k = 1, c = PP) => { s = String(s); text(s, 225 - floor(s.length * 3 * k), y, c, k) }; panel(194, 0, 62, 48); mid_(floor(abs(p.v) * 3.6), 9, 3); mid_('KM/H', 34)
   box(196, 51, 58, 15, PP); mid_(p.mode == 'drive' ? ride.name : p.mode == 'board' ? 'Pallid' : p.mode == 'sail' ? 'Sphinx' : wing() ? 'Wings' : 'On foot', 55, 1, IK)
