@@ -1,0 +1,33 @@
+// Buttons, keys, cards and the frame loop
+const auto = { on: true }; let paused = matchMedia('(prefers-reduced-motion:reduce)').matches
+const PIC = { nubian: 'nubian', nacunda: 'nacunda', courser: 'courser' }
+const ui = () => { $('auto').classList.toggle('on', auto.on); $('auto').setAttribute('aria-pressed', auto.on); $('pause').textContent = paused ? 'Play' : 'Pause'; document.querySelectorAll('[data-ride]').forEach(b => b.setAttribute('aria-pressed', Fleet[b.dataset.ride] == ride)) }
+const take = () => { auto.on = false; route = []; paused = false; ui() }
+const press = k => { if (!key[k]) hit[k] = 1; key[k] = 1; if (auto.on || paused) take() }
+document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, up = () => { key[k] = 0; b.classList.remove('on') }; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch {} b.classList.add('on'); press(k) }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key == 'Enter' || e.key == ' ') && !e.repeat) { e.preventDefault(); press(k) } }; b.onkeyup = up })
+const KM = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', z: 'a', x: 'b', c: 'r', v: 'y' }
+addEventListener('keydown', e => { const k = KM[e.key] || KM[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) press(k) } }); addEventListener('keyup', e => { const k = KM[e.key] || KM[e.key.toLowerCase()]; if (k) key[k] = 0 }); addEventListener('blur', () => { for (const k in key) key[k] = 0 })
+$('auto').onclick = () => { auto.on = !auto.on; route = []; ui() }; $('pause').onclick = () => { paused = !paused; ui() }; $('tint').onclick = () => { tm = (tm + 1) % 5; setTime(); cards(); draw(0) }
+const bt = $('bot'), pt = e => { const r = bt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 256, y = (e.clientY - r.top) / r.height * 192; if (x >= 0 && x < 191 && y >= 0 && y < 192) { const q = [x / MAP * W, (1 - y / MAP) * W], l = sketch.at(-1); if (!l || hypot(q[0] - l[0], q[1] - l[1]) > 6) sketch.push(q) } }
+bt.onpointerdown = e => { bt.setPointerCapture(e.pointerId); sketch = []; pt(e) }; bt.onpointermove = e => { if (sketch.length) { pt(e); if (paused) { lower(); bctx.putImageData(bim, 0, 0) } } }; bt.onpointerup = bt.onpointercancel = () => { if (sketch.length) { route = sketch; sketch = []; if (p.mode != 'drive') { start('drive'); p.y = ground(p.x, p.z) } auto.on = true; paused = false; ui() } }
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { auto.on = true; paused = false; go(b.dataset.go); ui(); $('unit').scrollIntoView({ block: 'nearest' }) })
+document.querySelectorAll('[data-ride]').forEach(b => b.onclick = () => { ride = Fleet[b.dataset.ride]; if (p.mode != 'drive' && p.mode != 'sail') { start('drive'); p.y = ground(p.x, p.z) }; tell(ride.name); paused = false; ui(); draw(0); $('unit').scrollIntoView({ block: 'nearest' }) })
+function listPlaces() { $('found').replaceChildren(...places.map(q => { const l = document.createElement('li'), b = document.createElement('b'); b.textContent = q.found ? q.name : '?'; l.append(b, q.found ? q.what : 'Not found yet'); if (q.found) l.className = 'yes'; return l })) }
+// each machine drawn by the same engine, on a plain ground
+function cards() { document.querySelectorAll('canvas[data-pic]').forEach(c => { const k = c.dataset.pic, big = k == 'sphinx', h = big ? .5 : 2.45, d = { nubian: 5.6, nacunda: 7.4, courser: 4.1, pallid: 3.9, sphinx: 13, coat: 5.2 }[k], y = { nubian: 2.5, nacunda: 2.9, courser: 1.9, pallid: 1.9, sphinx: .2, coat: 2 }[k], pit = { sphinx: -.36, coat: .16, pallid: .24, courser: .24 }[k] ?? .28
+    cam = { x: 0, y, z: -d, a: 0, s: 0, c: 1, sp: sin(pit), cp: cos(pit) }; tris = 0; for (let y_ = 0; y_ < Y; y_++) buf.fill(rgb(...g3(y_ < 70 ? 205 : y_ < 96 ? 170 : 215)), y_ * X, y_ * X + X); zb.fill(0); ib.fill(0); B = axes([0, 0, 0], [0, 1, 0], h)
+    if (Fleet[k] && Fleet[k].wheels) { poly([[-1.5, -2.2], [1.5, -2.2], [1.5, 2.2], [-1.5, 2.2]].map(([a, b]) => { const q = loc(a * (Fleet[k].bike ? .35 : 1) + .3, 0, b * Fleet[k].len / 2.2); return [...tocam(...q), 0, 0, 0] }), g3(20)); vehicle(Fleet[k], B, -.5, .3, 0, 0, true) }
+    else if (k == 'pallid') { B = axes([0, .5, 0], [.25, 1, 0], 2.3); show(Fleet.pallid.F); B = { ...B, p: [0, .57, 0] }; show(Fleet.him('ride', [-.05, .1, -.4])) } else if (big) { show(Fleet.sphinx.F, 10); const b = B; B = { ...b, r: b.f, f: b.r }; show(Fleet.him('hang', [-.4, .05, 0])) } else { const T_ = [['run', .1, -1.7, 1.2], ['jump', 0, -.45, 1.2], ['run', .6, .75, -1.9], ['call', 0, 1.8, 2.6]]; for (const [q, ph, x, yaw] of T_) drawHim(x, 0, 0, yaw, q, ph, 0, 0); drawHim(0, 2.1, .4, .0, 'glide', 0, .5, 0) }
+    ink(); c.width = X; c.height = Y; c.getContext('2d').putImageData(im, 0, 0) }) }
+// earlier runs, so the desert opens lived in
+{ p.mode = 'drive'; const q = at(0); put(q.x, q.z, q.h, 15); for (let i = 0; i < 30 * 95; i++) advance(1 / 30, true); route = [...Array(24)].map((_, i) => [SEND.x, 60 + i * 17]); put(SEND.x, 40, 0, 20); for (let i = 0; i < 30 * 26; i++) advance(1 / 30, true); route = [...Array(26)].map((_, i) => [480 - 30 * sin(i * .5), 40 + i * 17]); put(480, 30, 0, 10); for (let i = 0; i < 30 * 20; i++) advance(1 / 30, true)
+  Object.assign(p, { mode: 'drive', flip: 0, roll: 0 }); score = tricks = bestAir = lastAir = best = lt = 0; lap = 1; clock += 2; for (const q of places) q.found = false; for (const l of lamps) l.got = 0; go('roller'); for (let i = 0; i < 60; i++) advance(1 / 60, true); ca = p.h; draw(1) }
+// tuning, remembered on this device
+const SET = { soft: 'Sand softness', slide: 'Slide', power: 'Power', air: 'Gravity' }
+const readTune = () => { for (const k in SET) { TUNE[k] = +$('t-' + k).value; $('o-' + k).textContent = Math.round(TUNE[k] * 100) + '%' } }
+try { const o = JSON.parse(localStorage.getItem('dunes-tune') || '{}'); for (const k in SET) if (o[k] > 0) $('t-' + k).value = o[k] } catch {}
+for (const k in SET) $('t-' + k).oninput = () => { readTune(); try { localStorage.setItem('dunes-tune', JSON.stringify(TUNE)) } catch {} }
+$('t-reset').onclick = () => { for (const k in SET) $('t-' + k).value = 1; readTune(); try { localStorage.removeItem('dunes-tune') } catch {} }
+readTune(); cards(); listPlaces(); ui()
+let last = 0, n = 0; function frame(t) { const dt = min(.05, (t - last) / 1e3); last = t; if (!paused && dt > 0) { advance(dt / 2, auto.on); advance(dt / 2, auto.on); draw(dt); if (n++ % 20 == 0) $('tri').textContent = tris.toLocaleString('en') } requestAnimationFrame(frame) }
+$('tri').textContent = tris.toLocaleString('en'); requestAnimationFrame(frame)

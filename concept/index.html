@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nightjar Dunes</title>
+<meta name="claude:search" content="Nightjar Dunes, a playable concept for a two-screen handheld desert game in black-and-white ink dots. Drive three bird-named off-road machines through deep sand, over a jump circuit and giant dunes, then get out to run, glide, parasail and sandboard. Every tyre track stays on the lower-screen map. A retro one-bit off-road stunt racer on a deep red poster page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--red:#8f170d;--deep:#5e0c08;--black:#140405;--cream:#ffe9cc;--moon:#ffc48f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--cream);font:17px/1.5 Outfit,Futura,sans-serif;overflow-x:clip;background:var(--red)}
+.band{padding:clamp(28px,4.5vw,60px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+.hero{padding-top:20px;background:repeating-conic-gradient(from 0deg at 32% 42%,#9c1c10 0 6deg,var(--red) 6deg 12deg)}
+.hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 12px;text-wrap:balance}h1{font-size:clamp(36px,4.8vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}
+h3{font-size:19px;font-weight:600;margin:0 0 4px}p{margin:0 0 12px;max-width:62ch}.note{font-size:14px;line-height:1.45}
+#unit{--w:clamp(256px,min(92vw - 44px,(100vh - 250px)/1.5),512px);width:calc(var(--w) + 44px);margin:auto;user-select:none;-webkit-user-select:none;scroll-margin:12px}
+.half{background:linear-gradient(#2c1213,#1a0708);border:2px solid #4b2320;padding:16px 20px}.half:first-child{border-radius:22px 22px 6px 6px}.half:last-child{border-radius:6px 6px 26px 26px}
+.hinge{height:16px;margin:0 9%;background:linear-gradient(#0b0203,#3a1a18 45%,#0b0203);border-inline:22px solid #240d0d}
+canvas{display:block;image-rendering:pixelated}.half canvas{width:var(--w);aspect-ratio:4/3;outline:7px solid #050102;border-radius:2px}#bot{touch-action:none;cursor:crosshair}
+button{font:600 15px Outfit,sans-serif;border:0;cursor:pointer;min-height:44px;color:var(--cream);background:#3d1a18;box-shadow:inset 0 1px #6b3530,0 3px #0b0203;border-radius:10px;padding:0 12px}
+button:active,button.on{background:var(--red);box-shadow:none;transform:translateY(2px)}button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.pad,.face{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,38px);gap:2px}
+.pad button,.face button{min-height:0;padding:0;touch-action:none;border-radius:6px}.face{grid-template-rows:repeat(3,40px)}.face button{border-radius:50%;height:44px;margin-top:-2px}
+.mid{display:grid;gap:8px}.mid button{font-size:14px;min-height:40px;border-radius:20px}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.go button{background:var(--cream);color:#3a0805;box-shadow:0 3px #5e0c08;font-size:16px;padding:0 16px}.go button:hover{background:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0 0 14px;font-size:16px}dt{font-weight:600;color:var(--moon)}dd{margin:0}
+.dark{background:var(--black)}.deep{background:var(--deep)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;margin-top:22px}.cards canvas{width:100%;aspect-ratio:4/3;margin-bottom:12px}
+.cards>div{display:flex;flex-direction:column;align-items:flex-start}.cards button{margin-top:auto}.cards button[aria-pressed=true]{background:var(--moon);color:#3a0805;box-shadow:none}.cards p{font-size:16px;margin-bottom:8px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 0;margin:20px 0 6px;padding:0;list-style:none;font-weight:600;font-size:18px}.steps li:not(:last-child)::after{content:"→";margin:0 12px;color:var(--moon)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,5vw,72px)}#found,.jumps{list-style:none;margin:0;padding:0;font-size:16px}#found li,.jumps li{padding:10px 0;border-bottom:1px solid #7a1a13;display:grid;grid-template-columns:9.5em 1fr;gap:12px}#found b,.jumps b{color:var(--moon)}
+#tune label{display:flex;justify-content:space-between;font-weight:600;margin-top:12px}input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--moon)}input:focus-visible{outline:3px solid var(--moon)}#t-reset{margin-top:14px}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.half{padding:12px 14px}#unit{width:calc(var(--w) + 32px)}.pad,.face{grid-template-columns:repeat(3,40px)}.face button{height:40px}.ctl{flex-wrap:wrap;gap:14px 0}.mid{order:3;width:100%;grid-template-columns:repeat(3,1fr)}#found li,.jumps li{grid-template-columns:8em 1fr}}
+</style></head><body>
+<header class="band hero"><div class="in">
+<section id="unit" aria-label="Playable two-screen handheld">
+ <div class="half"><canvas id="top" width="256" height="192" role="img" aria-label="Upper screen: the ride, crossing moonlit dunes"></canvas></div><div class="hinge"></div>
+ <div class="half"><canvas id="bot" width="256" height="192" role="img" aria-label="Touch screen: a map of every track. Draw on it to set a route."></canvas>
+ <div class="ctl"><div class="pad"><button data-k="up" style="grid-area:1/2" aria-label="Up">▲</button><button data-k="left" style="grid-area:2/1" aria-label="Left">◀</button><button data-k="right" style="grid-area:2/3" aria-label="Right">▶</button><button data-k="down" style="grid-area:3/2" aria-label="Down">▼</button></div>
+ <div class="mid"><button id="auto">Autopilot</button><button id="tint">Paper</button><button id="pause">Pause</button></div>
+ <div class="face"><button data-k="r" style="grid-area:1/2" aria-label="R: special move">R</button><button data-k="y" style="grid-area:2/1" aria-label="Y: get out, open wings, or whistle">Y</button><button data-k="a" style="grid-area:2/3" aria-label="A: go or jump">A</button><button data-k="b" style="grid-area:3/2" aria-label="B: brake or grab">B</button></div></div></div>
+</section>
+<div><h1>Nightjar Dunes</h1>
+<p>The city’s night bird goes to the desert. Three new machines, a circuit full of ramps, and dunes big enough to leave the ground for good.</p>
+<div class="go" role="group" aria-label="Jump to"><button data-go="roller">Jump circuit</button><button data-go="send">Big dunes</button><button data-go="foot">On foot</button><button data-go="glide">Glide</button><button data-go="sail">Parasail</button><button data-go="board">Sandboard</button></div>
+<dl><dt>Driving</dt><dd>A goes, B brakes, left and right steer</dd><dt>In the air</dt><dd>Up and down flip. R with left or right rolls</dd><dt>Y</dt><dd>Get out, get in, or whistle your ride over. In mid-jump: bail out on his wings</dd><dt>R</dt><dd>Hold with left or right to slide. On its own: each machine’s special move</dd><dt>On foot</dt><dd>A jumps, and again opens the coat. B sprints. R gets on the board</dd></dl>
+<p class="note">Keys: arrows, Z for A, X for B, C for R, V for Y. Autopilot drives until you press something. Draw on the map to send it somewhere.</p>
+<p class="note">A browser mock-up at DS size, 256 × 192 a screen, not a ROM. This frame uses <b id="tri">0</b> triangles; a DS can draw about 2,048.</p></div>
+</div></header>
+<section class="band dark"><div class="in"><h2>Desert birds, built to be thrown</h2><p>They share the Dorhawk’s language: black hulls, white wing spots, hooded eyes and fins that step down like towers. What changes is the stance. Everything here stands tall on long pale legs, with its wings held clear of the wheels.</p>
+<div class="cards">
+<div><canvas data-pic="nubian"></canvas><h3>Nubian, the buggy</h3><p>The all-rounder, named after a real desert nightjar. Hold R while going straight to crouch, then let go to leap.</p><button data-ride="nubian">Drive it</button></div>
+<div><canvas data-pic="nacunda"></canvas><h3>Nacunda, the truck</h3><p>White-bellied like its bird, and so heavy that it sinks deepest and ploughs on longest. R in the air belly-flops, and the landing presses worn ruts back into good track.</p><button data-ride="nacunda">Drive it</button></div>
+<div><canvas data-pic="courser"></canvas><h3>Courser, the sand bike</h3><p>Light enough to skim the top, quickest to flip, and named after a bird that runs across deserts. R lifts the front wheel.</p><button data-ride="courser">Ride it</button></div>
+<div><canvas data-pic="pallid"></canvas><h3>Pallid, the sandboard</h3><p>A desert bat with enormous ears. Hold A and let go to jump, then left or right to spin and B to grab.</p></div>
+<div><canvas data-pic="sphinx"></canvas><h3>Sphinx, the parasail</h3><p>A moth on a rope. Your own machine tows you. Swing left and right, climb and drop, and catch the lamps.</p></div>
+<div><canvas data-pic="coat"></canvas><h3>The pilot</h3><p>The same man, from the same code: his run, his jump, his whistle and the coat that opens into wings. Out here he leaves footprints.</p></div>
+</div></div></section>
+<section class="band deep"><div class="in"><h2>Nightjar’s driving, with sand under it</h2>
+<p>The car code is Nightjar’s: the same eased steering, the same slide, and the same trick of turning a drift back into speed when you stay on the gas. The street is gone, so the ground now has a say.</p>
+<div class="two"><ul class="jumps"><li><b>Sink</b>Slow and heavy goes in. Drive fast enough and you float up on top</li><li><b>Dig</b>Flat out from a standstill, the wheels bury themselves. Ease off or back up</li><li><b>Pack</b>A second pass firms the sand: quicker, with more grip</li><li><b>Rut</b>A third wears it out. The groove holds your wheels until you mean to leave</li><li><b>Fall away</b>Slopes pull you sideways, and steep loose faces run downhill with you on them</li><li><b>Land</b>Flat sand swallows a hard landing. Match the far slope and keep your speed</li></ul>
+<div id="tune"><h3>Tune it while you drive</h3><p class="note">Changes apply at once and stay on this device. If you find settings you like, note down the numbers.</p>
+<label for="t-soft">Sand softness <output id="o-soft">100%</output></label><input id="t-soft" type="range" min=".2" max="2" step=".05" value="1">
+<label for="t-slide">Slide <output id="o-slide">100%</output></label><input id="t-slide" type="range" min=".4" max="2.2" step=".05" value="1">
+<label for="t-power">Power <output id="o-power">100%</output></label><input id="t-power" type="range" min=".6" max="1.6" step=".05" value="1">
+<label for="t-air">Gravity <output id="o-air">100%</output></label><input id="t-air" type="range" min=".4" max="1.6" step=".05" value="1">
+<button id="t-reset">Reset</button></div></div></div></section>
+<section class="band"><div class="in"><h2>One long line down</h2><p>The hidden pastimes are not separate modes. Each one ends where the next begins, so a good run never has to stop.</p>
+<ol class="steps"><li>Parasail</li><li>Let go and glide</li><li>Land on the board</li><li>Grind the bones</li><li>Step off and whistle</li><li>Hit the ramps</li></ol></div></section>
+<section class="band deep"><div class="in two"><div><h2>The Roller</h2><p>A graded circuit with pale posts down both sides, so it reads as a road at full speed. The wild dunes start where the posts stop.</p><ul class="jumps"><li><b>The Gulch</b>The longest gap. Come in flat out</li><li><b>Tabletop</b>Safe to land short. Learn flips here</li><li><b>Double</b>Up one ramp, down the next</li><li><b>Washboard</b>Seven rollers. Skim them or bounce</li><li><b>Step-up</b>Land higher than you left</li></ul>
+<p style="margin-top:20px"><b>The Sendline</b>, on the west side, is three natural dunes in a row, each bigger than the last. <b>Old Moon</b>, in the middle, is 44 metres high.</p></div>
+<div><h2>Things in the sand</h2><p>A question mark blinks on the map when he is close. Finds appear here.</p><ul id="found"></ul></div></div></section>
+<script src="parks.js"></script><script src="pilot.js"></script><script src="fleet.js"></script><script src="world.js"></script><script src="draw.js"></script><script src="sand.js"></script><script src="foot.js"></script><script src="game.js"></script><script src="page.js"></script>
+</body></html>
